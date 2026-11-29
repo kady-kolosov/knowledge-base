@@ -46,10 +46,10 @@ knowledge-base/
 ├── .claude/skills -> ../.agents/skills
 ├── .gigacode/skills -> ../.agents/skills
 ├── notes/                     заметки и конспекты
-│   ├── agents_notes.md        конспект про инструменты агентов
 │   └── …                      экспорты из Notion
 ├── tmp/                       учебные материалы и примеры кода
-│   ├── README.md              настройка окружения
+│   ├── Начало работы.md       настройка окружения
+│   ├── agents_notes.md        конспект про инструменты агентов
 │   ├── base_summary.py        примеры базового синтаксиса
 │   ├── func_summary.py        примеры функций
 │   ├── roadmap.py             план тем
@@ -75,7 +75,7 @@ knowledge-base/
 - Перед завершением задачи сверь блок с фактической структурой:
 
 ```bash
-find . -maxdepth 2 -not -path './.venv*' -not -path './.git*' -not -path './.ruff_cache*' -not -name '.DS_Store'
+find . -maxdepth 2 -not -path './.venv*' -not -path './.git*' -not -path './.ruff_cache*' -not -path './.pytest_cache*' -not -path '*/__pycache__*' -not -name '.DS_Store'
 ```
 
 - Если файл или каталог появился, удалился или переименовался, обнови блок в этой же задаче.
@@ -166,6 +166,8 @@ pip install -r requirements.txt          # установка по локу
 pip install --upgrade -r requirements.in # обновление из декларации
 pip freeze > requirements.txt            # фиксация результата в локе
 ```
+
+Команды `pip`, `pytest` и `ruff` выполняй в активированном `.venv` (`source .venv/bin/activate`) или через `.venv/bin/…`: в системном Python инструментов проекта нет.
 
 Необходимо:
 
@@ -265,6 +267,8 @@ pip freeze > requirements.txt            # фиксация результата
 tests/
 ```
 
+Если каталога ещё нет, создай его при добавлении первых тестов: `pytest.ini` указывает `testpaths = tests`, и без каталога `pytest` завершается ошибкой.
+
 Перед добавлением тестов изучи его фактическую структуру и следуй существующим соглашениям.
 
 Не создавай альтернативные каталоги тестов без необходимости.
@@ -327,7 +331,7 @@ tests/
 
 Ruff — основной инструмент линтинга и форматирования Python-кода.
 
-Перед завершением любой задачи выполни:
+Перед завершением любой задачи выполни (в активированном `.venv`):
 
 ```bash
 ruff check .
