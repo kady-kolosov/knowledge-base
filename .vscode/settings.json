@@ -41,10 +41,6 @@
   "files.insertFinalNewline": true,
   "explorer.confirmDelete": false,
   "explorer.confirmDragAndDrop": false,
-  "cursor.composer.textSizeScale": 1.15,
-  "cursor.composer.usageSummaryDisplay": "always",
-  "cursor.terminal.usePreviewBox": true,
-  "cursor.cpp.enablePartialAccepts": true,
   "python-envs.defaultEnvManager": "ms-python.python:venv",
   // Ruff
   "[python]": {
