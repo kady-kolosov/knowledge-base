@@ -83,6 +83,7 @@ pip-delete-this-directory.txt
 # ВРЕМЕННОЕ
 out/
 sandbox/
+tmp/
 *.bak
 
 # ИСКЛЮЧЕНИЯ
