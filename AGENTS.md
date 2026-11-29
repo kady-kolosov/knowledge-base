@@ -45,6 +45,8 @@ knowledge-base/
 │   └── python-notes/SKILL.md  навык конспекта, канон навыков
 ├── .claude/skills -> ../.agents/skills
 ├── .gigacode/skills -> ../.agents/skills
+├── conftest.py                фикстуры и хуки pytest
+├── main.py                    пустой файл
 ├── notes/                     заметки и конспекты
 │   ├── Изучение основ.md
 │   ├── Начало работы.md       настройка окружения
@@ -60,9 +62,9 @@ knowledge-base/
 │   ├── base_summary.py        примеры базового синтаксиса
 │   ├── func_summary.py        примеры функций
 │   ├── roadmap.py             план тем
-│   ├── conftest.py            фикстура логирования тестов
-│   ├── main.py                пустой файл
 │   └── .gitlab-ci.yml
+├── tests/                     тесты
+│   └── test_example.py
 ├── requirements.in            декларация зависимостей
 ├── requirements.txt           лок с точными версиями
 ├── pytest.ini                 testpaths = tests
