@@ -40,10 +40,15 @@
 knowledge-base/
 ├── AGENTS.md                  канон правил проекта
 ├── CLAUDE.md -> AGENTS.md     симлинк
+├── GEMINI.md -> AGENTS.md     симлинк
 ├── GIGACODE.md -> AGENTS.md   симлинк
 ├── .agents/skills/
-│   └── python-notes/SKILL.md  навык конспекта, канон навыков
+│   ├── create-symlink/SKILL.md     навык создания симлинков
+│   ├── notion-interaction/SKILL.md навык работы с Notion
+│   ├── stepik-interaction/SKILL.md навык работы со Stepik
+│   └── create-notes/SKILL.md       навык конспекта
 ├── .claude/skills -> ../.agents/skills
+├── .gemini/skills -> ../.agents/skills
 ├── .gigacode/skills -> ../.agents/skills
 ├── conftest.py                фикстуры и хуки pytest
 ├── main.py                    пустой файл
@@ -532,14 +537,16 @@ git commit -m "docs: improve project agent instructions"
 
 ```text
 CLAUDE.md -> AGENTS.md
+GEMINI.md -> AGENTS.md
 GIGACODE.md -> AGENTS.md
 .claude/skills -> ../.agents/skills
+.gemini/skills -> ../.agents/skills
 .gigacode/skills -> ../.agents/skills
 ```
 
 Не поддерживай отдельные копии одинаковых проектных правил в файлах разных агентов.
 
-Файл `CLAUDE.md` или `GIGACODE.md` с текстом «прочитай `AGENTS.md`» либо с заголовком `# AGENTS.md` ссылкой не является: агент увидит заголовок или фразу, но к канону не перейдёт.
+Файл `CLAUDE.md`, `GIGACODE.md` или `GEMINI.md` с текстом «прочитай `AGENTS.md`» либо с заголовком `# AGENTS.md` ссылкой не является: агент увидит заголовок или фразу, но к канону не перейдёт.
 
 ### Windows
 
@@ -553,12 +560,13 @@ GIGACODE.md -> AGENTS.md
 @AGENTS.md
 ```
 
-Такой явный импорт поддерживается Claude Code и GigaCode CLI.
+Такой явный импорт поддерживается Claude Code и GigaCode CLI; для остальных инструментов используй симлинк на файл, если он доступен.
 
 Для каталогов Skills используй junction или копии:
 
 ```cmd
 mklink /J .claude\skills .agents\skills
+mklink /J .gemini\skills .agents\skills
 mklink /J .gigacode\skills .agents\skills
 ```
 
@@ -571,8 +579,10 @@ mklink /J .gigacode\skills .agents\skills
 ```bash
 ls -la
 readlink CLAUDE.md
+readlink GEMINI.md
 readlink GIGACODE.md
 readlink .claude/skills
+readlink .gemini/skills
 readlink .gigacode/skills
 ```
 
