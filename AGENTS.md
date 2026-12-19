@@ -43,10 +43,11 @@ knowledge-base/
 ├── GEMINI.md -> AGENTS.md     симлинк
 ├── GIGACODE.md -> AGENTS.md   симлинк
 ├── .agents/skills/
+│   ├── create-notes/SKILL.md       навык конспекта
+│   ├── create-skill/SKILL.md       навык создания скиллов
 │   ├── create-symlink/SKILL.md     навык создания симлинков
 │   ├── notion-interaction/SKILL.md навык работы с Notion
-│   ├── stepik-interaction/SKILL.md навык работы со Stepik
-│   └── create-notes/SKILL.md       навык конспекта
+│   └── stepik-interaction/SKILL.md навык работы со Stepik
 ├── .claude/skills -> ../.agents/skills
 ├── .gemini/skills -> ../.agents/skills
 ├── .gigacode/skills -> ../.agents/skills
