@@ -1,11 +1,11 @@
 ---
 name: stepik-interaction
 description: >
-  Interacts with the Stepik API: generates STEPIK_ACCESS_TOKEN via
-  client_credentials, authorizes requests, reads courses, sections, units,
-  lessons, and steps with pagination and batch requests, and handles 401 and
-  403. Use when accessing the Stepik API, checking access, or refreshing the
-  token.
+  Взаимодействует со Stepik API: генерирует STEPIK_ACCESS_TOKEN через
+  client_credentials, авторизует запросы, читает курсы, разделы, модули,
+  уроки и шаги с пагинацией и пакетными запросами, обрабатывает 401 и 403.
+  Используй при обращении к Stepik API, проверке доступа или обновлении
+  токена.
 ---
 
 # Взаимодействие со Stepik API

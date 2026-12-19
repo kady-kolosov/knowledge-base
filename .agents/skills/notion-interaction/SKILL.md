@@ -1,10 +1,11 @@
 ---
 name: notion-interaction
 description: >
-  Interacts with the Notion API: authenticates, reads pages and block children
-  with pagination, creates and appends blocks, updates block content and page
-  properties, archives blocks and pages, and handles 401, 403, and other API
-  errors. Use for any Notion API read or write operation.
+  Взаимодействует с Notion API: авторизация, чтение страниц и дочерних
+  блоков с пагинацией, создание и добавление блоков, изменение блоков и
+  свойств страниц, архивирование блоков и страниц, обработка 401, 403 и
+  других ошибок API. Используй для любых операций чтения и записи через
+  Notion API.
 ---
 
 # Взаимодействие с Notion API

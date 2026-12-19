@@ -1,12 +1,11 @@
 ---
 name: create-notes
 description: >
-  Creates structured Python study notes from lectures, educational materials,
-  and source code. Uses a progressive teaching methodology: precise
-  definitions, logical explanations, self-contained code examples, cumulative
-  implementations, comparisons, and practical demonstrations. Use when
-  studying Python, processing lectures, creating or improving Python notes,
-  or turning source material into a study guide.
+  Создаёт структурированные конспекты по Python из лекций, учебных материалов
+  и исходного кода: точные определения, логические объяснения,
+  самодостаточные примеры, сравнения и практические демонстрации. Используй
+  при изучении Python, обработке лекций, создании или улучшении конспектов
+  и превращении исходных материалов в учебный конспект.
 ---
 
 # Создание конспекта
