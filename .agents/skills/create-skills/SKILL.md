@@ -1,6 +1,6 @@
 ---
 name: create-skills
-description: >-
+description: >
   Создаёт и перерабатывает Agent Skills в формате SKILL.md: сужает задачу,
   проектирует метаданные и прогрессивное раскрытие, пишет инструкции и проверяет
   срабатывание и результат. Используй, когда просят создать, существенно
@@ -65,9 +65,9 @@ description: Делает X для Y. Используй, когда польз�
 ---
 ```
 
-Обязательные поля:
+Обязательные поля переносимого формата:
 
-- `name` — 1–64 символа; только строчные латинские буквы, цифры и дефисы; без дефиса в начале и конце, без `--`; совпадает с именем каталога; без XML-тегов и зарезервированных слов `anthropic` и `claude`.
+- `name` — 1–64 символа; только строчные буквы и цифры Unicode, а также дефисы; без дефиса в начале и конце, без `--`; совпадает с именем каталога; без XML-тегов и зарезервированных слов `anthropic` и `claude`. Некоторые хосты и инструменты Anthropic для проверки Skills требуют ASCII — сверяй ограничения целевой среды.
 - `description` — 1–1024 символа; непустой; без XML-тегов; отвечает, что делает скилл и когда его использовать. Действие описывай в третьем лице, условие запуска — «Используй, когда…»: «Обрабатывает PDF и извлекает таблицы. Используй, когда…». Не пиши «Я помогу…» или «Ты можешь…». Называй намерение пользователя, объекты, типы файлов и домен его словами; при необходимости добавь, что в скилл не входит. Не пересказывай процедуру и не добавляй нерелевантные ключевые слова.
 
 Необязательные поля переносимого формата:
@@ -120,9 +120,45 @@ description: Делает X для Y. Используй, когда польз�
 .venv/bin/python - .agents/skills/<name>/SKILL.md <<'PY'
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import yaml
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    pass
+
+
+def construct_unique_mapping(loader, node):
+    loader.flatten_mapping(node)
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=True)
+        try:
+            duplicate = key in mapping
+        except TypeError as exc:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                "ключ YAML должен быть скалярным и хешируемым",
+                key_node.start_mark,
+            ) from exc
+        if duplicate:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"дублирующийся ключ: {key!r}",
+                key_node.start_mark,
+            )
+        mapping[key] = loader.construct_object(value_node, deep=True)
+    return mapping
+
+
+UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    construct_unique_mapping,
+)
 
 path = Path(sys.argv[1])
 lines = path.read_text(encoding="utf-8").splitlines()
@@ -130,7 +166,7 @@ if not lines or lines[0] != "---":
     sys.exit("ERROR: SKILL.md должен начинаться с ---")
 try:
     end = lines.index("---", 1)
-    fm = yaml.safe_load("\n".join(lines[1:end]))
+    fm = yaml.load("\n".join(lines[1:end]), Loader=UniqueKeyLoader)
 except (ValueError, yaml.YAMLError) as exc:
     sys.exit(f"ERROR: frontmatter или YAML: {exc}")
 if not isinstance(fm, dict):
@@ -149,9 +185,21 @@ need(not extra, f"поля вне переносимого набора: {sorted
 name, desc = fm.get("name"), fm.get("description")
 need(isinstance(name, str), "name: должен быть строкой")
 if isinstance(name, str):
-    need(bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)), "name: нужны a-z, 0-9 и одиночные дефисы")
+    name = unicodedata.normalize("NFKC", name.strip())
+    need(bool(name), "name: пустое значение")
     need(len(name) <= 64, "name: больше 64 символов")
-    need(name == path.parent.name, "name: не совпадает с именем каталога")
+    need(name == name.lower(), "name: нужны только строчные буквы")
+    need(
+        all(ch.isalnum() or ch == "-" for ch in name)
+        and not name.startswith("-")
+        and not name.endswith("-")
+        and "--" not in name,
+        "name: нужны буквы, цифры и одиночные дефисы без дефиса по краям",
+    )
+    need(
+        name == unicodedata.normalize("NFKC", path.parent.name),
+        "name: не совпадает с именем каталога",
+    )
     need(not any(word in name for word in ("anthropic", "claude")), "name: зарезервированное слово")
 
 need(isinstance(desc, str) and bool(desc.strip()), "description: нужна непустая строка")
@@ -165,18 +213,24 @@ if isinstance(desc, str):
 
 if "license" in fm:
     need(isinstance(fm["license"], str) and bool(fm["license"].strip()), "license: нужна непустая строка")
-compat = fm.get("compatibility")
-if compat is not None:
+if "compatibility" in fm:
+    compat = fm["compatibility"]
     need(isinstance(compat, str) and 1 <= len(compat) <= 500, "compatibility: строка 1–500 символов")
-meta = fm.get("metadata")
-if meta is not None:
+if "metadata" in fm:
+    meta = fm["metadata"]
     need(
         isinstance(meta, dict)
         and all(isinstance(key, str) and isinstance(value, str) for key, value in meta.items()),
         "metadata: нужны строковые ключи и значения",
     )
 if "allowed-tools" in fm:
-    need(isinstance(fm["allowed-tools"], str), "allowed-tools: нужна строка через пробел")
+    tools = fm["allowed-tools"]
+    need(
+        isinstance(tools, str)
+        and bool(tools.strip())
+        and all(ch == " " or not ch.isspace() for ch in tools),
+        "allowed-tools: нужна непустая однострочная строка инструментов",
+    )
 
 body_lines = len(lines[end + 1 :])
 need(bool("\n".join(lines[end + 1 :]).strip()), "тело SKILL.md пустое")
@@ -189,7 +243,7 @@ if body_lines >= 500:
 PY
 ```
 
-Скрипт проверяет переносимый профиль. Для однохостового скилла сверяй дополнительные поля и формы значений с документацией хоста; этот скрипт его расширения не валидирует. Затем проверь то, что не ловит схема: относительные ссылки ведут к существующим файлам, команды выполнимы, пути и примеры соответствуют целевому окружению, скрипты проверены на успешном и ошибочном входах, факты и версии сверены с первоисточником.
+Скрипт проверяет переносимый профиль, но не полную грамматику `allowed-tools`. Для однохостового скилла сверяй дополнительные поля и формы значений с документацией хоста; этот скрипт его расширения не валидирует. Затем проверь то, что не ловит схема: относительные ссылки ведут к существующим файлам, команды выполнимы, пути и примеры соответствуют целевому окружению, скрипты проверены на успешном и ошибочном входах, факты и версии сверены с первоисточником.
 
 ### Срабатывание и результат
 
@@ -201,10 +255,10 @@ PY
 
 ## Диагностика
 
-- **Скилл не загружается:** проверь регистр `SKILL.md`, путь, `---` с первой строки, YAML, совпадение `name` с каталогом и допустимость полей для целевого хоста.
+- **Скилл не загружается или не виден:** проверь путь и точное имя `SKILL.md`, каталог и недопустимые/зарезервированные имена. Для переносимого профиля отдельно проверь YAML, совпадение `name` с каталогом и набор полей. В Claude Code невалидный YAML не мешает загрузке: тело открывается с пустыми метаданными и не выбирается автоматически по `description`; неизвестные поля игнорируются, а `name` может отличаться от имени каталога — ошибку разбора YAML смотри в `claude --debug`.
 - **Не включается или включается лишний раз:** переформулируй `description`; убедись, что хост вообще обнаруживает скилл.
 - **Инструкции игнорируются:** проверь место и ясность правила, сократи дубли, перенеси критичную проверку в скрипт, изучи трассу, а не только итоговый ответ.
-- **Падают вызовы MCP:** сначала проверь сервер и доступ к нему без скилла, затем полные имена инструментов вида `ServerName:tool_name` и их соответствие текущему серверу. Ошибку подключения или аутентификации не исправить текстом скилла.
+- **Падают вызовы MCP:** сначала проверь сервер и доступ к нему без скилла, затем имена инструментов в формате целевого хоста: общие best practices Agent Skills указывают `ServerName:tool_name`, а Claude Code использует `mcp__<server>__<tool>` (у плагинных серверов — `mcp__plugin_<plugin-name>_<server-name>__<tool-name>`). Ошибку подключения или аутентификации не исправить текстом скилла.
 
 ## Источники
 
@@ -212,4 +266,10 @@ PY
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 - [Extend Claude with skills](https://code.claude.com/docs/en/skills)
 - [Agent Skills specification](https://agentskills.io/specification)
-- [Полное руководство по созданию Skills для Claude](https://fkonovalov.github.io/claude-skills-guide-ru/) — неофициальное дополнение: сценарное планирование, типы вклада и диагностика; дубли официальных требований не переносились.
+- [Полное руководство по созданию Skills для Claude](https://fkonovalov.github.io/claude-skills-guide-ru/) — неофициальный адаптированный русский перевод руководства Anthropic; практическое дополнение по сценариям, типам вклада и диагностике.
+
+
+<!--
+Созданно с помощью DeepSeek 4.1 Flash 1214
+На основе авторитетных источников и официальной документации
+-->

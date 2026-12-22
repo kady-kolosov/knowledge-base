@@ -39,6 +39,7 @@ Notion-Version: 2026-12-01
 - `Notion-Version` фиксирует обратно несовместимые изменения, но новые поля могут появляться во всех версиях. Игнорируй незнакомые поля ответа.
 - Курсоры пагинации непрозрачны: не разбирай, не изменяй и не конструируй их самостоятельно.
 - На `2026-12-01` поиск и запрос к источнику данных возвращают у каждой страницы только `title`, пока в строке запроса не переданы нужные свойства через повторяющийся параметр `filter_properties` (имена или фактические ID из схемы). Для обычного источника, созданного в Notion, подойдёт `?filter_properties=title&filter_properties=Status`; в синхронизированном источнике используй ID свойства типа `title` из схемы. Запрашивай только необходимые свойства.
+- При передаче `filter_properties` поиск пропускает имя или ID свойства, которого нет у страницы, а `POST /data_sources/{data_source_id}/query` возвращает `validation_error`, если свойства нет в схеме.
 
 ## Чтение и поиск
 
@@ -113,6 +114,7 @@ GET /users/me
 
 - `GET /users` возвращает участников рабочего пространства без гостей и без гарантированного порядка. Персональный токен не может перечислять пользователей рабочего пространства; для него используй `GET /users/me`.
 - `GET /users/me` возвращает пользователя-бота, связанного с токеном; `GET /users/{user_id}` — конкретного пользователя, гостя или бота рабочего пространства.
+- С `2026-12-01` у пользователя типа `person` поле `name` может быть `null`, если имя не задано; не считай его обязательной строкой.
 
 ### Комментарии
 
@@ -228,6 +230,7 @@ PATCH /pages/{page_id}
 
 - Ключи `properties` — имена или ID из схемы источника данных. `number` — число; `select` — `{"name": "..."}`; `email`, `url`, `phone_number` — строки; `people` и `relation` — массив объектов с `id`; `files` — массив файловых объектов; `rich_text` — массив объектов форматированного текста.
 - Опущенные свойства не меняются, а массив заменяет значение целиком. Очистка: `[]` для `title`, `rich_text`, `people`, `relation`, `multi_select`, `files`; `null` для `number`, `url`, `email`, `phone_number`, `select`, `date`, `place`; `null` у `status` сбрасывает значение на опцию по умолчанию; для `checkbox` отправь `false`.
+- Для свойств `files` и `people`, ограниченных одним элементом, с `2026-12-01` передавай не больше одного элемента: иначе создание или обновление страницы вернёт `400 validation_error` и страница не изменится.
 - Не передавай вычисляемые и служебные свойства (`formula`, `rollup`, `created_time`, `created_by`, `last_edited_time`, `last_edited_by`, `unique_id` и подобные) — Notion задаёт их сам. `PATCH` также принимает `icon`, `cover` и `is_locked`.
 - `parent` через этот `PATCH` не меняется. Для перемещения страницы используй `POST /pages/{page_id}/move` с `parent` типа `page_id` или `data_source_id`. Перемещать так можно страницы, но не базы и не другие блоки.
 
@@ -290,6 +293,7 @@ PATCH /pages/{page_id}
 - `DELETE /blocks/{block_id}` перемещает блок в корзину (`in_trash: true`). Для страницы отправь `PATCH /pages/{page_id}` с `{"in_trash": true}`.
 - Вернуть блок можно через `PATCH /blocks/{block_id}` с `{"in_trash": false}`, страницу — через `PATCH /pages/{page_id}` с `{"in_trash": false}`. Верхнеуровневую страницу вне командного пространства через API восстановить нельзя — верни её в приложении Notion.
 - В версии `2026-12-01` используй `in_trash`: поле `archived` удалено в версии `2026-03-11`. API не удаляет страницы безвозвратно: они остаются в корзине.
+- Архив — отдельное от корзины состояние. У страницы есть `is_archived`; `POST /data_sources/{data_source_id}/query` по умолчанию возвращает только неархивные страницы. Для архивных или всех страниц передай в теле запроса `archive_status` со значением `"archived"` или `"all"`; страницы из корзины этот выбор не включает.
 
 ## Проверка записи
 
@@ -354,6 +358,8 @@ PATCH /pages/{page_id}
 ## Справка
 
 - [Версионирование](https://developers.notion.com/reference/versioning)
+- [Changelog Notion API](https://developers.notion.com/page/changelog)
+- [Upgrade guide для 2026-12-01](https://developers.notion.com/guides/get-started/upgrade-guide-2026-12-01)
 - [Введение и заголовки](https://developers.notion.com/reference/intro)
 - [Пагинация](https://developers.notion.com/reference/pagination)
 - [Поиск по заголовку](https://developers.notion.com/reference/post-search)
@@ -368,3 +374,9 @@ PATCH /pages/{page_id}
 - [Значения свойств страницы](https://developers.notion.com/reference/page-property-values)
 - [Лимиты запросов](https://developers.notion.com/reference/request-limits)
 - [Коды состояния](https://developers.notion.com/reference/status-codes)
+
+
+<!--
+Созданно с помощью DeepSeek 4.1 Flash 1214
+На основе авторитетных источников и официальной документации
+-->

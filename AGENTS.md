@@ -33,7 +33,12 @@ knowledge-base/
 │   └── skills/                # канонические Agent Skills (см. §7)
 │       ├── api-notion/SKILL.md
 │       ├── api-stepik/SKILL.md
-│       ├── code-review/SKILL.md
+│       ├── code-review/
+│       │   ├── SKILL.md
+│       │   └── references/
+│       │       ├── prism.md
+│       │       ├── reporting.md
+│       │       └── scanners.md
 │       ├── create-notes/SKILL.md
 │       ├── create-skills/SKILL.md
 │       ├── finalize-changes/SKILL.md
@@ -78,7 +83,7 @@ knowledge-base/
 
 - Python 3.14.11 в `.venv`; системный Python инструментов проекта не содержит. Запускай команды из корня через `.venv/bin/python`, `.venv/bin/pytest`, `.venv/bin/ruff` или активируй `.venv`.
 - `pyproject.toml` и `ruff.toml` нет: pytest настроен в `pytest.ini`, Ruff работает с дефолтными правилами и line length 88.
-- `requirements.in` — прямые зависимости (источник истины), `requirements.txt` — pinned-лок (`pip freeze`). Стек: FastAPI, Pydantic, SQLAlchemy, psycopg, pika, pytest + Playwright/Allure/Faker/httpx/requests/xdist, Ruff, python-dotenv, openpyxl, python-slugify.
+- `requirements.in` — прямые зависимости (источник истины), `requirements.txt` — pinned-лок (`pip freeze`). Стек: FastAPI, Pydantic, SQLAlchemy, psycopg, pika, pytest + Playwright/Allure/Faker/httpx/requests/xdist, Ruff, python-dotenv, openpyxl, python-slugify, а для ревью — Bandit, pip-audit и Semgrep.
 - Цикл обновления окружения (только с явного согласия по §9):
 
 ```bash
@@ -120,7 +125,7 @@ knowledge-base/
 |---|---|
 | `api-notion` | Notion REST API: поиск, чтение, создание и изменение страниц, блоков, баз. Любая запись — только после явного подтверждения (§9). |
 | `api-stepik` | Только чтение курсов, модулей, уроков и шагов Stepik. Единственный допустимый POST — OAuth-обмен токеном. `STEPIK_ACCESS_TOKEN` в `.env` обновляй только по явной просьбе или подтверждению. |
-| `code-review` | Глубокое ревью кода: безопасность (OWASP Top 10:2025), корректность, производительность, поддерживаемость. |
+| `code-review` | Четырёхэтапное глубокое ревью: Ruff, pip-audit, Semgrep и Bandit; PRISM Standard из шести независимых ревьюеров; четыре слепых прохода (логика, безопасность, граничные случаи, регрессии); общий синтез. |
 | `create-notes` | Создание и переработка учебных конспектов. |
 | `create-skills` | Авторство и улучшение Agent Skills; `SKILL.md` по умолчанию переносимый. |
 | `finalize-changes` | Подготовка незакоммиченных изменений к коммиту: docstrings, Ruff, опциональное ревью, архив, зеркала, коммит после отдельного подтверждения. Вызывай ТОЛЬКО если всё сообщение пользователя — ровно `Коммит`, `коммит`, `Готово` или `готово` (допускается один завершающий ASCII-пробел). |
